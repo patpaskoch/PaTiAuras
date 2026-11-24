@@ -36,12 +36,32 @@ local function groupCast(group)
     return Spells.CastName(group.entry.spellID)
 end
 
+-- Diagnostics (owner 2026-11-24: Lightning Shield read Missing in combat while it was on): the first time per combat
+-- that an own buff reads MISSING, what the client returned is kept in DB.combatMissing (last 5) for /pa debug.
+local loggedThisCombat = {}
+local COMBAT_MISSING_KEEP = 5
+local function noteCombatMissing(items)
+    if not InCombatLockdown() then loggedThisCombat = {}; return end
+    for _, item in ipairs(items) do
+        local key = item.entry.key
+        if item.entry.category == "personal" and item.result.state == "MISSING" and not loggedThisCombat[key] then
+            loggedThisCombat[key] = true
+            local player = Watch.info.player
+            if type(DB.combatMissing) ~= "table" then DB.combatMissing = {} end
+            table.insert(DB.combatMissing, 1, ("%s %s: %s"):format(date("%Y-%m-%d %H:%M:%S"), key,
+                ns.AuraScan.Describe(player and player.helpful)))
+            while #DB.combatMissing > COMBAT_MISSING_KEEP do table.remove(DB.combatMissing) end
+        end
+    end
+end
+
 local function reportAlerts()
     local api = _G.PaTiAlertsAPI
     if type(api) ~= "table" or api.version ~= 1 or type(api.Sync) ~= "function" then return end
     local list = {}
     if DB.enabled and not Watch.testMode then
         local items = Watch.Own(DB) -- buffs, procs, imbues and tracking of the own list
+        noteCombatMissing(items)
         list = ns.Auras.Alerts(items, { missing = L.STATUS_MISSING, expiring = L.STATUS_EXPIRING,
             imbueMissing = L.ALERT_IMBUE_MISSING, imbueExpiring = L.ALERT_IMBUE_EXPIRING }, DB.showMissing, isSecret,
             ownCast)
@@ -353,6 +373,7 @@ local function printDebug()
         ("Last caught errors: aura read %s · PaTiAlerts %s"):format(ns.AuraScan.lastError or "none",
             alertsError or "none"),
         ("Weapon watch (nil = default on, false = off): %s"):format(weaponWatchText()),
+        ("Missing in combat (last): %s"):format(DB.combatMissing and DB.combatMissing[1] or "none"),
         unpack(ns.WeaponImbues.Describe(GetTime(), DB, false, Watch.Weapon(DB))),
     })
 end

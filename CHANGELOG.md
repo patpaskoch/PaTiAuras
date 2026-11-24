@@ -129,6 +129,9 @@ Format: `## [Unreleased]` / `## [x.y.z] - YYYY-MM-DD` with Added, Changed, Fixed
 - The group section is shown first (its rows must not move in combat). Hide, test mode, scale and position
   reset are blocked in combat, because the window now holds secure buttons.
 ### Fixed
+- Shaman: in combat Lightning Shield kept popping up as "Missing" in PaTiAlerts while it was on (owner
+  2026-11-24). An aura the client reports without a caster no longer counts as cast by someone else. `/pa debug`
+  shows what the client returned the last time an own buff read "Missing" in combat.
 - PaTiAlerts: an "expiring" row of a castable buff or weapon imbue (e.g. Lightning Shield, Rockbiter) can now be
   clicked to cast it again, like a missing one (owner 2026-11-17; one click = one cast).
 - Restore Defaults is blocked in combat (it moved secure buttons and scaled the protected window; audit 2026-11-08).

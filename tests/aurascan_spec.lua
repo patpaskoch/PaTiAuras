@@ -46,6 +46,33 @@ describe("AuraScan.Read", function()
         _G.issecretvalue = nil
     end)
 
+    it("an own buff without a caster (nil sourceUnit, e.g. in combat) still counts as yours", function()
+        local SHIELD = { key = "LIGHTNING_SHIELD", mine = true, ids = { [324] = true }, names = { ["Blitzschlagschild"] = true } }
+        withAuras(function(_, index)
+            if index == 1 then return { name = "Blitzschlagschild", spellId = 324, applications = 3, expirationTime = 1500 } end
+        end)
+        local ns = load()
+        local auras = ns.AuraScan.Read("player", "HELPFUL")
+        assert.is_nil(auras[1].fromPlayer)
+        assert.equal("ACTIVE", ns.Auras.Evaluate(SHIELD, auras, 1000, SETTINGS).state)
+    end)
+
+    it("an own-only buff cast by someone else stays MISSING", function()
+        local SHIELD = { key = "LIGHTNING_SHIELD", mine = true, ids = { [324] = true }, names = {} }
+        withAuras(function(_, index)
+            if index == 1 then return { name = "Blitzschlagschild", spellId = 324, sourceUnit = "party1" } end
+        end)
+        local ns = load()
+        assert.equal("MISSING", ns.Auras.Evaluate(SHIELD, ns.AuraScan.Read("player", "HELPFUL"), 1000, SETTINGS).state)
+    end)
+
+    it("describes a read for diagnostics without touching secret fields", function()
+        local ns = load()
+        assert.equal("Blitzschlagschild/324/src=nil, ?/?/src=secret/secret", ns.AuraScan.Describe({
+            { name = "Blitzschlagschild", spellId = 324 }, { secret = true, sourceSecret = true } }))
+        assert.equal("", ns.AuraScan.Describe(nil))
+    end)
+
     it("reports a missing aura as MISSING when everything is readable", function()
         withAuras(function() return nil end)
         local ns = load()

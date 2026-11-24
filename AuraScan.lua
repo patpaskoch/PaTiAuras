@@ -32,12 +32,15 @@ local function readAuras(unit, filter)
     for index = 1, 40 do
         local name, icon, count, dispelType, expiration, source, spellId = auraAt(unit, index, filter)
         if not isSecret(name) and name == nil then break end -- check secrecy before any comparison
+        -- fromPlayer: true/false only for a plain caster; nil = unknown. A missing caster (nil) is unknown, not "someone
+        -- else" (owner 2026-11-24: in combat Lightning Shield read Missing in PaTiAlerts while it was on).
         local fromPlayer
-        if not isSecret(source) then fromPlayer = source == "player" end
+        if not isSecret(source) and source ~= nil then fromPlayer = source == "player" end
         auras[#auras + 1] = {
             name = plain(name), spellId = plain(spellId), icon = plain(icon), count = plain(count),
             dispelType = plain(dispelType), expiration = plain(expiration), timerSecret = isSecret(expiration),
             fromPlayer = fromPlayer, secret = isSecret(name) or isSecret(spellId),
+            source = plain(source), sourceSecret = isSecret(source), -- diagnostics only (/pa debug)
         }
     end
     return auras
@@ -53,6 +56,17 @@ function AuraScan.Read(unit, filter)
     if ok then return auras end
     AuraScan.lastError = tostring(auras)
     return { AuraScan.UNREADABLE }
+end
+
+-- Pure: one short line per read aura for diagnostics ("name/spellId/src=player/secret"). Secret fields print as "?".
+function AuraScan.Describe(auras)
+    local parts = {}
+    for _, aura in ipairs(auras or {}) do
+        local source = aura.sourceSecret and "secret" or tostring(aura.source)
+        parts[#parts + 1] = ("%s/%s/src=%s%s"):format(aura.name or "?", tostring(aura.spellId or "?"), source,
+            aura.secret and "/secret" or "")
+    end
+    return table.concat(parts, ", ")
 end
 
 function AuraScan.ApiName()

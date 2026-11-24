@@ -145,6 +145,13 @@ UNKNOWN darf nie als MISSING erscheinen.
   - MANUAL RETEST REQUIRED
   - ✅ VERIFIED 2026-11-17
   - Owner: „ja das funktioniert auch“ — Klick auf „läuft ab“ in PaTiAlerts wirkt den Schild neu.
+- [ ] PT-AURAS-223 Schamane, Blitzschlagschild aktiv, ein paar Kämpfe: in PaTiAlerts taucht im Kampf kein
+  „Blitzschlagschild · Fehlt“ auf, solange der Schild drauf ist. Falls doch: `/pa debug` → Zeile „Missing in combat“ melden
+  - ❌ FAIL 2026-11-24
+  - Owner: Blitzschlagschild taucht in PaTiAlerts im Kampf immer wieder als „Fehlt“ auf, obwohl er aktiv ist.
+  - 🔧 FIX IMPLEMENTED 2026-11-24 (Aura ohne Verursacher zählt nicht mehr als „von jemand anderem“; Diagnose
+    `combatMissing` in den SavedVariables)
+  - MANUAL RETEST REQUIRED
 
 ## Weapon Imbues (Schamane)
 
