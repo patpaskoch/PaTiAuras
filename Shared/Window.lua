@@ -206,6 +206,16 @@ local function drawChevron(icon)
     icon:PointChevron(false)
 end
 
+-- The ••• popup lists every menu entry except collapse/expand (owner 2026-11-25: that lives on the header chevron
+-- only). The chevron still finds the entry through Window:MenuEntry, so each addon keeps its own rules for it.
+function UI.PopupMenuItems(items)
+    local list = {}
+    for _, item in ipairs(items or {}) do
+        if item.text ~= "COLLAPSE" and item.text ~= "EXPAND" then list[#list + 1] = item end
+    end
+    return list
+end
+
 -- name: global frame name (e.g. "PaTiHealFrame"); title: see UI.Text.
 function UI.CreateWindow(name, title, width, height)
     local window = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -279,7 +289,7 @@ function UI.CreateWindow(name, title, width, height)
         circle:SetScript("OnClick", function(self)
             GameTooltip:Hide()
             if self.kind == "MENU" then
-                UI.ShowPopup(self, window.getMenuItems and window.getMenuItems() or {}, 140, "RIGHT")
+                UI.ShowPopup(self, UI.PopupMenuItems(window.getMenuItems and window.getMenuItems()), 140, "RIGHT")
                 return
             end
             local item = self.entry(window)
