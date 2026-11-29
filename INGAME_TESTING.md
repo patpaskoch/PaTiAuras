@@ -65,9 +65,10 @@ UNKNOWN darf nie als MISSING erscheinen.
 - [x] PT-AURAS-015 Einstellungen öffnen (`/pa settings` und •••) und speichern
   - ✅ VERIFIED 2026-11-15
   - Owner: auf der Ingame-Testseite als „Geht“ abgehakt.
-- [x] PT-AURAS-016 Collapse/Expand über •••, Zustand bleibt nach `/reload`
+- ~~PT-AURAS-016 Collapse/Expand über •••, Zustand bleibt nach `/reload`~~
   - ✅ VERIFIED 2026-11-15
   - Owner: auf der Ingame-Testseite als „Geht“ abgehakt.
+  - RETIRED 2026-11-29 – Owner: Einklappen/Ausklappen nicht mehr im •••-Menü, nur über den Pfeil oben rechts (seit 2026-11-25); geprüft durch PT-SUITE-170
 - [x] PT-AURAS-017 Test Mode `/pa test` zeigt das eigene Klassenprofil mit Beispieldaten (inkl. Waffe: Waffenhand aktiv,
   Schildhand fehlt); erneut `/pa test` beendet ihn
   - Owner 2026-10-07 (Hexenmeister, ohne Klassenprofil): `/pa test` zeigt die Beispieldaten mit Gruppenbuff-Zeile
