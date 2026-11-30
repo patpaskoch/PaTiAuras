@@ -159,6 +159,38 @@ function Window:PaintMenuButton()
     end
 end
 
+-- Header icons stacked vertically just outside the window's right edge (owner 2026-11-21), for windows too narrow
+-- for title + icons (PaTiSocial). Gear on top. They get their own small background there; the hover check counts
+-- them as part of the window, so they stay while the mouse moves onto them. false = back into the header.
+function Window:SetHeaderIconsVertical(vertical)
+    local controls = self.headerControls
+    vertical = vertical == true
+    if not controls or controls.vertical == vertical then return end
+    controls.vertical = vertical
+    local size, gap, pad = controls.iconSize, controls.iconGap, UI.Spacing.SM
+    controls:ClearAllPoints()
+    if vertical then
+        controls:SetPoint("TOPLEFT", self, "TOPRIGHT", 0, 0)
+        controls:SetSize(size + 2 * pad, #controls.circles * (size + gap) - gap + 2 * pad)
+    else
+        controls:SetPoint("RIGHT", -pad, 0)
+        controls:SetSize(self:HeaderIconsWidth(), UI.Sizes.HeaderHeight)
+    end
+    controls.back:SetShown(vertical)
+    for index, icon in ipairs(controls.circles) do
+        icon:ClearAllPoints()
+        if vertical then icon:SetPoint("TOP", 0, -pad - (index - 1) * (size + gap))
+        else icon:SetPoint("LEFT", (index - 1) * (size + gap), 0) end
+    end
+end
+
+-- Width the icons need in the header row (to decide SetHeaderIconsVertical).
+function Window:HeaderIconsWidth()
+    local controls = self.headerControls
+    if not controls then return 0 end
+    return #controls.circles * (controls.iconSize + controls.iconGap) - controls.iconGap
+end
+
 -- Icon drawing from plain bars (WHITE8X8, rotated) and a disc: no texture files needed, any theme colour.
 local DISC = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
 local function bar(icon, width, height, angle, x, y)
@@ -272,6 +304,11 @@ function UI.CreateWindow(name, title, width, height)
     local controls = CreateFrame("Frame", nil, header)
     controls:SetPoint("RIGHT", -UI.Spacing.SM, 0)
     controls:SetSize(3 * ICON + 2 * ICON_GAP, UI.Sizes.HeaderHeight)
+    controls.iconSize, controls.iconGap = ICON, ICON_GAP
+    controls.back = controls:CreateTexture(nil, "BACKGROUND") -- only while vertical (outside the window)
+    controls.back:SetAllPoints()
+    UI.Paint(controls.back, "SetColorTexture", "Background")
+    controls.back:Hide()
     controls.circles = {}
     local specs = {
         { kind = "MENU", tip = "MORE", draw = drawGear },
@@ -316,7 +353,8 @@ function UI.CreateWindow(name, title, width, height)
         since = since + elapsed
         if since < HOVER_CHECK then return end
         since = 0
-        local over = window:IsMouseOver() or false
+        local over = window:IsMouseOver() or (controls.vertical and controls:IsShown() and controls:IsMouseOver())
+            or false
         if over ~= window.hovered then
             window.hovered = over
             window:PaintMenuButton()
